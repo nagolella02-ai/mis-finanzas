@@ -63,7 +63,7 @@
             <div class="flex items-center gap-1.5 mt-0.5">
               <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
               <span id="sync-status" class="text-[10px] font-semibold text-slate-300">Guardado</span>
-              <span class="text-[10px] font-semibold text-slate-500">· v5.2</span>
+              <span class="text-[10px] font-semibold text-slate-500">· v5.3</span>
             </div>
           </div>
         </div>
@@ -946,11 +946,25 @@
             <label class="block text-xs font-bold text-slate-600 mb-1">Tope de gastos diarios por quincena ($)</label>
             <input type="text" inputmode="numeric" name="dailyCap" required value="${state.dailyLimitQuincenal}" class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-3 rounded-xl shadow-sm mt-2">
+          <button type="button" data-action="submit-income-form" class="w-full bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-bold py-3.5 rounded-xl shadow-sm mt-2 touch-manipulation">
             Guardar cambios
           </button>
         </form>
       `);
+    }
+
+    function handleIncomeFormSubmit() {
+      const form = document.getElementById('income-form');
+      if (!form) return;
+      const q15El = form.querySelector('[name="q15"]');
+      const q30El = form.querySelector('[name="q30"]');
+      const dailyCapEl = form.querySelector('[name="dailyCap"]');
+      state.incomes.q15 = parseCOPInput(q15El ? q15El.value : '', state.incomes.q15);
+      state.incomes.q30 = parseCOPInput(q30El ? q30El.value : '', state.incomes.q30);
+      state.dailyLimitQuincenal = parseCOPInput(dailyCapEl ? dailyCapEl.value : '', state.dailyLimitQuincenal);
+      closeModal();
+      saveState('Ingresos y tope actualizados');
+      render();
     }
 
     function openFixedModal(period, id = null) {
@@ -1086,11 +1100,76 @@
               <input type="text" inputmode="numeric" name="idealPayment" required value="${g ? g.idealPayment : ''}" placeholder="Ej. 300.000" class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
             </div>
           </div>
-          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-3 rounded-xl shadow-sm">
+          <p id="goal-form-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+          <button type="button" data-action="submit-goal-form" class="w-full bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-bold py-3.5 rounded-xl shadow-sm touch-manipulation">
             ${g ? 'Guardar cambios' : 'Crear'}
           </button>
         </form>
       `);
+    }
+
+    function handleGoalFormSubmit() {
+      const form = document.getElementById('goal-form');
+      if (!form) return;
+
+      const idEl = form.querySelector('[name="id"]');
+      const nameEl = form.querySelector('[name="name"]');
+      const typeEl = form.querySelector('[name="type"]');
+      const targetDateEl = form.querySelector('[name="targetDate"]');
+      const targetEl = form.querySelector('[name="target"]');
+      const idealEl = form.querySelector('[name="idealPayment"]');
+      const errorEl = document.getElementById('goal-form-error');
+
+      const id = String(idEl ? idEl.value : '').trim();
+      const name = String(nameEl ? nameEl.value : '').trim();
+      const type = String(typeEl ? typeEl.value : 'Meta');
+      const targetDate = String(targetDateEl ? targetDateEl.value : '').trim();
+      const target = parseCOPInput(targetEl ? targetEl.value : '', 0);
+      const idealPayment = parseCOPInput(idealEl ? idealEl.value : '', 0);
+
+      if (!name) {
+        if (errorEl) {
+          errorEl.textContent = 'Escribe el nombre de la meta o deuda.';
+          errorEl.classList.remove('hidden');
+        }
+        showToast('Escribe el nombre de la meta o deuda');
+        return;
+      }
+      if (target <= 0) {
+        if (errorEl) {
+          errorEl.textContent = 'Ingresa un valor total válido mayor a $0.';
+          errorEl.classList.remove('hidden');
+        }
+        showToast('Ingresa un valor total válido');
+        return;
+      }
+
+      if (!Array.isArray(state.goals)) state.goals = [];
+
+      if (id) {
+        const g = state.goals.find(item => item.id === id);
+        if (g) {
+          g.name = name;
+          g.type = type;
+          g.targetDate = targetDate;
+          g.target = target;
+          g.idealPayment = idealPayment > 0 ? idealPayment : target;
+        }
+      } else {
+        state.goals.push({
+          id: `g_${Date.now()}`,
+          name,
+          type,
+          targetDate,
+          target,
+          saved: 0,
+          idealPayment: idealPayment > 0 ? idealPayment : target
+        });
+      }
+
+      closeModal();
+      saveState(id ? 'Meta actualizada' : 'Meta agregada');
+      render();
     }
 
     function openAbonoModal(goalId, mode) {
@@ -1119,11 +1198,58 @@
               <option value="q30" ${defaultPeriod === 'q30' ? 'selected' : ''}>Quincena 30</option>
             </select>
           </div>
-          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold py-3 rounded-xl shadow-sm">
+          <p id="abono-form-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+          <button type="button" data-action="submit-abono-form" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-bold py-3.5 rounded-xl shadow-sm touch-manipulation">
             Confirmar abono
           </button>
         </form>
       `);
+    }
+
+    function handleAbonoFormSubmit() {
+      const form = document.getElementById('abono-form');
+      if (!form) return;
+
+      const goalIdEl = form.querySelector('[name="goalId"]');
+      const amountEl = form.querySelector('[name="amount"]');
+      const periodEl = form.querySelector('[name="period"]');
+      const errorEl = document.getElementById('abono-form-error');
+
+      const goalId = String(goalIdEl ? goalIdEl.value : '');
+      const rawAmount = parseCOPInput(amountEl ? amountEl.value : '', 0);
+      const period = String(periodEl ? periodEl.value : 'q15');
+      const g = state.goals.find(item => item.id === goalId);
+      if (!g) return;
+
+      if (rawAmount <= 0) {
+        if (errorEl) {
+          errorEl.textContent = 'Ingresa un monto de abono válido mayor a $0.';
+          errorEl.classList.remove('hidden');
+        }
+        showToast('Ingresa un monto de abono válido');
+        return;
+      }
+
+      const remaining = Math.max(0, toSafeNumber(g.target) - toSafeNumber(g.saved));
+      const amount = Math.min(rawAmount, remaining);
+      if (amount <= 0) {
+        showToast('Esta meta ya está completada');
+        return;
+      }
+
+      g.saved = toSafeNumber(g.saved) + amount;
+      state.abonosHistory.push({
+        id: `ab_${Date.now()}`,
+        goalId: g.id,
+        goalName: g.name,
+        amount,
+        month: state.activeMonth,
+        period,
+        date: new Date().toISOString()
+      });
+      closeModal();
+      saveState(`Abono de ${formatCOP(amount)} registrado`);
+      render();
     }
 
     function openResetModal() {
@@ -1300,6 +1426,8 @@
         closeModal();
       } else if (action === 'open-income-modal') {
         openIncomeModal();
+      } else if (action === 'submit-income-form') {
+        handleIncomeFormSubmit();
       } else if (action === 'open-backup-modal') {
         openBackupModal();
       } else if (action === 'export-backup') {
@@ -1345,6 +1473,8 @@
         render();
       } else if (action === 'open-goal-modal') {
         openGoalModal(btn.dataset.id || null);
+      } else if (action === 'submit-goal-form') {
+        handleGoalFormSubmit();
       } else if (action === 'delete-goal') {
         const id = btn.dataset.id;
         state.goals = state.goals.filter(g => g.id !== id);
@@ -1352,6 +1482,8 @@
         render();
       } else if (action === 'open-abono-modal') {
         openAbonoModal(btn.dataset.id, btn.dataset.mode);
+      } else if (action === 'submit-abono-form') {
+        handleAbonoFormSubmit();
       } else if (action === 'undo-abono') {
         const last = state.abonosHistory.pop();
         if (last) {
@@ -1437,83 +1569,13 @@
         saveState('Gasto registrado');
         render();
       } else if (form.id === 'income-form') {
-        state.incomes.q15 = parseCOPInput(fd.get('q15'), state.incomes.q15);
-        state.incomes.q30 = parseCOPInput(fd.get('q30'), state.incomes.q30);
-        state.dailyLimitQuincenal = parseCOPInput(fd.get('dailyCap'), state.dailyLimitQuincenal);
-        closeModal();
-        saveState('Ingresos y tope actualizados');
-        render();
+        handleIncomeFormSubmit();
       } else if (form.id === 'fixed-form') {
         handleFixedFormSubmit();
       } else if (form.id === 'goal-form') {
-        const id = String(fd.get('id') || '').trim();
-        const name = String(fd.get('name') || '').trim();
-        const type = String(fd.get('type') || 'Meta');
-        const targetDate = String(fd.get('targetDate') || '').trim();
-        const target = parseCOPInput(fd.get('target'), 0);
-        const idealPayment = parseCOPInput(fd.get('idealPayment'), 0);
-        if (!name) {
-          showToast('Escribe el nombre de la meta o deuda');
-          return;
-        }
-        if (target <= 0) {
-          showToast('Ingresa un valor total válido');
-          return;
-        }
-
-        if (id) {
-          const g = state.goals.find(item => item.id === id);
-          if (g) {
-            g.name = name;
-            g.type = type;
-            g.targetDate = targetDate;
-            g.target = target;
-            g.idealPayment = idealPayment > 0 ? idealPayment : target;
-          }
-        } else {
-          state.goals.push({
-            id: `g_${Date.now()}`,
-            name,
-            type,
-            targetDate,
-            target,
-            saved: 0,
-            idealPayment: idealPayment > 0 ? idealPayment : target
-          });
-        }
-        closeModal();
-        saveState(id ? 'Meta actualizada' : 'Meta agregada');
-        render();
+        handleGoalFormSubmit();
       } else if (form.id === 'abono-form') {
-        const goalId = String(fd.get('goalId') || '');
-        const rawAmount = parseCOPInput(fd.get('amount'), 0);
-        const period = String(fd.get('period') || 'q15');
-        const g = state.goals.find(item => item.id === goalId);
-        if (!g) return;
-        if (rawAmount <= 0) {
-          showToast('Ingresa un monto de abono válido');
-          return;
-        }
-        const remaining = Math.max(0, toSafeNumber(g.target) - toSafeNumber(g.saved));
-        const amount = Math.min(rawAmount, remaining);
-        if (amount <= 0) {
-          showToast('Esta meta ya está completada');
-          return;
-        }
-
-        g.saved = toSafeNumber(g.saved) + amount;
-        state.abonosHistory.push({
-          id: `ab_${Date.now()}`,
-          goalId: g.id,
-          goalName: g.name,
-          amount,
-          month: state.activeMonth,
-          period,
-          date: new Date().toISOString()
-        });
-        closeModal();
-        saveState(`Abono de ${formatCOP(amount)} registrado`);
-        render();
+        handleAbonoFormSubmit();
       }
     });
 
