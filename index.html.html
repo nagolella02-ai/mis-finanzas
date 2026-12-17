@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mis Finanzas" />
+  <meta name="theme-color" content="#0f172a" />
+  <link id="app-icon" rel="icon" type="image/png" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <link id="app-manifest" rel="manifest" />
+  <title>Mi Control Financiero</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .fade-in {
+      animation: fadeIn 0.18s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-up {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .safe-header {
+      padding-top: calc(0.85rem + env(safe-area-inset-top));
+    }
+    .safe-nav {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Contenedor principal Mobile-First -->
+  <div id="app" class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-2xl relative flex flex-col pb-24">
+
+    <!-- Cabecera fija -->
+    <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 pb-3 safe-header shadow-md">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-blue-500 flex items-center justify-center text-white shadow-sm shrink-0 font-extrabold text-lg">
+            $
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm font-extrabold text-white truncate leading-tight">Mi Control Financiero</h1>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="sync-status" class="text-[10px] font-semibold text-slate-300">Guardado</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Selector de Mes -->
+          <select id="month-selector" aria-label="Seleccionar mes" class="text-xs font-semibold bg-slate-800 text-white px-2.5 py-1.5 rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+            <option value="2026-12">Diciembre 2026</option>
+            <option value="2027-01">Enero 2027</option>
+            <option value="2027-02">Febrero 2027</option>
+            <option value="2027-03">Marzo 2027</option>
+            <option value="2027-04">Abril 2027</option>
+            <option value="2027-05">Mayo 2027</option>
+            <option value="2027-06">Junio 2027</option>
+            <option value="2027-07">Julio 2027</option>
+          </select>
+
+          <!-- Botón Copia de Seguridad -->
+          <button type="button" data-action="open-backup-modal" title="Copia de seguridad" class="p-2 rounded-xl text-slate-300 hover:text-emerald-400 hover:bg-slate-800 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+            </svg>
+          </button>
+
+          <!-- Botón Restablecer -->
+          <button type="button" data-action="open-reset-modal" title="Restablecer datos" class="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtro rápido de periodo -->
+      <div class="bg-slate-800 p-1 rounded-xl grid grid-cols-3 gap-1">
+        <button type="button" id="filter-all" data-action="set-period" data-period="all" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all">
+          Todo el mes
+        </button>
+        <button type="button" id="filter-q15" data-action="set-period" data-period="q15" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all">
+          Quincena 15
+        </button>
+        <button type="button" id="filter-q30" data-action="set-period" data-period="q30" class="py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all">
+          Quincena 30
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenido dinámico de la pestaña activa -->
+    <main id="main-content" class="flex-1 px-4 pt-4 pb-6 space-y-4">
+      <!-- Renderizado por JavaScript -->
+    </main>
+
+    <!-- Barra de navegación inferior fija (4 pestañas) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 pt-2 safe-nav shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" data-action="set-tab" data-tab="resumen" id="nav-resumen" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Resumen</span>
+        </button>
+
+        <button type="button" data-action="set-tab" data-tab="gastos" id="nav-gastos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Gastos</span>
+        </button>
+
+        <button type="button" data-action="set-tab" data-tab="fijos" id="nav-fijos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Fijos</span>
+        </button>
+
+        <button type="button" data-action="set-tab" data-tab="metas" id="nav-metas" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Metas</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Contenedor de Modales -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-box" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl slide-up max-h-[90vh] overflow-y-auto">
+      <!-- Contenido dinámico del modal -->
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 border border-slate-700">
+    <span id="toast-msg">Guardado</span>
+  </div>
+
+  <!-- Input oculto para importar copia de seguridad (.json) -->
+  <input type="file" id="import-backup-input" accept=".json,application/json" class="hidden" />
+
+  <script type="module">
+    // ==========================================================
+    // 1. CONSTANTES Y UTILIDADES SEGURAS
+    // ==========================================================
+    const STORAGE_KEY = 'mi_control_financiero_v5';
+    const CATEGORIES = [
+      { name: 'Comida/Tienda', emoji: '🛒' },
+      { name: 'Transporte/Picap', emoji: '🛵' },
+      { name: 'Compras', emoji: '🛍️' },
+      { name: 'Salud', emoji: '💊' },
+      { name: 'Otros', emoji: '✨' }
+    ];
+
+    function toSafeNumber(val, fallback = 0) {
+      const num = Number(val);
+      return Number.isFinite(num) && num >= 0 ? num : fallback;
+    }
+
+    function formatCOP(val) {
+      const num = Number(val);
+      const safe = Number.isFinite(num) ? Math.round(num) : 0;
+      const sign = safe < 0 ? '-' : '';
+      return sign + '$' + Math.abs(safe).toLocaleString('es-CO');
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getCategoryEmoji(catName) {
+      const found = CATEGORIES.find(c => c.name === catName);
+      return found ? found.emoji : '✨';
+    }
+
+    function getDaysRemaining(period) {
+      const now = new Date();
+      const day = now.getDate();
+      const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      if (period === 'q15') {
+        return day <= 15 ? Math.max(1, 15 - day + 1) : 15;
+      }
+      if (period === 'q30') {
+        return day > 15 ? Math.max(1, lastDay - day + 1) : 15;
+      }
+      return Math.max(1, lastDay - day + 1);
+    }
+
+    // ==========================================================
+    // 2. ESTADO INICIAL Y PERSISTENCIA INSTANTÁNEA (LOCALSTORAGE)
+    // ==========================================================
+    function getDefaultState() {
+      return {
+        activeTab: 'resumen',
+        activeMonth: '2026-12',
+        activePeriod: 'all', // 'all' | 'q15' | 'q30'
+        incomes: {
+          q15: 1444000,
+          q30: 2294000
+        },
+        dailyLimitQuincenal: 180000,
+        fixedExpenses: {
+          q15: [
+            { id: 'f15_1', name: 'Arriendo', amount: 600000 },
+            { id: 'f15_2', name: 'Cadena hasta 15 mayo', amount: 160000 },
+            { id: 'f15_3', name: 'Energía', amount: 130000 },
+            { id: 'f15_4', name: 'Internet', amount: 86000 },
+            { id: 'f15_5', name: 'Claro', amount: 81400 }
+          ],
+          q30: [
+            { id: 'f30_1', name: 'Arriendo', amount: 600000 },
+            { id: 'f30_2', name: 'Cadena hasta 15 mayo', amount: 160000 },
+            { id: 'f30_3', name: 'Provisión Agua bimensual', amount: 40000 },
+            { id: 'f30_4', name: 'Gas', amount: 9920 },
+            { id: 'f30_5', name: 'Mercado', amount: 150000 },
+            { id: 'f30_6', name: 'Transportes', amount: 100000 },
+            { id: 'f30_7', name: 'Netflix', amount: 27000 }
+          ]
+        },
+        paidFixedMap: {}, // { "2026-12": { "f15_1": true } }
+        dailyExpenses: [], // { id, month, period, desc, amount, category, date }
+        goals: [
+          {
+            id: 'g_deuda500',
+            name: 'Deuda $500k (Prioridad 1)',
+            type: 'Deuda',
+            targetDate: 'Dic 2026',
+            target: 500000,
+            saved: 0,
+            idealPayment: 250000
+          },
+          {
+            id: 'g_luzmaria',
+            name: 'Deuda Sra. Luz María',
+            type: 'Deuda',
+            targetDate: 'Ene 2027',
+            target: 1050000,
+            saved: 0,
+            idealPayment: 1050000
+          },
+          {
+            id: 'g_guajira',
+            name: 'Viaje a La Guajira (19-22 Feb)',
+            type: 'Meta',
+            targetDate: '19 Feb 2027',
+            target: 1500000,
+            saved: 0,
+            idealPayment: 375000
+          },
+          {
+            id: 'g_celular',
+            name: 'Celular nuevo',
+            type: 'Meta',
+            targetDate: 'Abr 2027',
+            target: 4300000,
+            saved: 0,
+            idealPayment: 615000
+          },
+          {
+            id: 'g_emergencia',
+            name: 'Fondo de Emergencia',
+            type: 'Meta',
+            targetDate: 'Jul 2027',
+            target: 5085000,
+            saved: 0,
+            idealPayment: 500000
+          }
+        ],
+        abonosHistory: [], // { id, goalId, goalName, amount, month, period, date }
+        lastBackupDate: null,
+        updatedAt: Date.now()
+      };
+    }
+
+    function normalizeState(raw) {
+      const def = getDefaultState();
+      if (!raw || typeof raw !== 'object') return def;
+      return {
+        activeTab: ['resumen', 'gastos', 'fijos', 'metas'].includes(raw.activeTab) ? raw.activeTab : def.activeTab,
+        activeMonth: typeof raw.activeMonth === 'string' && raw.activeMonth ? raw.activeMonth : def.activeMonth,
+        activePeriod: ['all', 'q15', 'q30'].includes(raw.activePeriod) ? raw.activePeriod : def.activePeriod,
+        incomes: {
+          q15: toSafeNumber(raw.incomes?.q15, def.incomes.q15),
+          q30: toSafeNumber(raw.incomes?.q30, def.incomes.q30)
+        },
+        dailyLimitQuincenal: toSafeNumber(raw.dailyLimitQuincenal, def.dailyLimitQuincenal),
+        fixedExpenses: {
+          q15: Array.isArray(raw.fixedExpenses?.q15) ? raw.fixedExpenses.q15 : def.fixedExpenses.q15,
+          q30: Array.isArray(raw.fixedExpenses?.q30) ? raw.fixedExpenses.q30 : def.fixedExpenses.q30
+        },
+        paidFixedMap: raw.paidFixedMap && typeof raw.paidFixedMap === 'object' ? raw.paidFixedMap : {},
+        dailyExpenses: Array.isArray(raw.dailyExpenses) ? raw.dailyExpenses : [],
+        goals: Array.isArray(raw.goals) ? raw.goals : def.goals,
+        abonosHistory: Array.isArray(raw.abonosHistory) ? raw.abonosHistory : [],
+        lastBackupDate: typeof raw.lastBackupDate === 'string' ? raw.lastBackupDate : null,
+        updatedAt: toSafeNumber(raw.updatedAt, Date.now())
+      };
+    }
+
+    function loadLocalState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return normalizeState(JSON.parse(saved));
+        // Migración automática desde v4 si existe
+        const legacy = localStorage.getItem('mi_control_financiero_v4');
+        if (legacy) {
+          const migrated = normalizeState(JSON.parse(legacy));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+        return getDefaultState();
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadLocalState();
+    let cloudDocRef = null;
+    let currentUser = null;
+    let isRemoteUpdating = false;
+    let toastTimer = null;
+    let pendingImportState = null;
+
+    function setSyncBadge(text, dotColorClass) {
+      const dot = document.getElementById('sync-dot');
+      const status = document.getElementById('sync-status');
+      if (dot) dot.className = `w-2 h-2 rounded-full ${dotColorClass}`;
+      if (status) status.textContent = text;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function saveState(toastMsg = null) {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignorar errores de cuota de almacenamiento
+      }
+      if (toastMsg) showToast(toastMsg);
+      syncToCloud();
+    }
+
+    // ==========================================================
+    // 3. SINCRONIZACIÓN EN LA NUBE (NO BLOQUEANTE, CON TRY/CATCH)
+    // ==========================================================
+    async function syncToCloud() {
+      if (!currentUser || !cloudDocRef || isRemoteUpdating) return;
+      try {
+        setSyncBadge('Guardando...', 'bg-amber-400');
+        const { setDoc } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+        await setDoc(cloudDocRef, { payload: JSON.stringify(state), updatedAt: state.updatedAt }, { merge: true });
+        setSyncBadge('Guardado', 'bg-emerald-400');
+      } catch (err) {
+        setSyncBadge('Guardado local', 'bg-sky-400');
+      }
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          setSyncBadge('Guardado', 'bg-emerald-400');
+          return;
+        }
+        const firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+        if (!firebaseConfig || !firebaseConfig.apiKey) {
+          setSyncBadge('Guardado', 'bg-emerald-400');
+          return;
+        }
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
+        const { getAuth, signInAnonymously, signInWithCustomToken } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+        const { getFirestore, doc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let cred;
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          cred = await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          cred = await signInAnonymously(auth);
+        }
+
+        currentUser = cred.user;
+        if (!currentUser) return;
+
+        cloudDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'finance_data', 'state_v5');
+
+        onSnapshot(cloudDocRef, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data && data.payload && toSafeNumber(data.updatedAt, 0) > toSafeNumber(state.updatedAt, 0)) {
+              isRemoteUpdating = true;
+              state = normalizeState(JSON.parse(data.payload));
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+              render();
+              isRemoteUpdating = false;
+            }
+          } else {
+            syncToCloud();
+          }
+          setSyncBadge('Guardado', 'bg-emerald-400');
+        }, () => {
+          setSyncBadge('Guardado local', 'bg-sky-400');
+        });
+      } catch (err) {
+        setSyncBadge('Guardado', 'bg-emerald-400');
+      }
+    }
+
+    // ==========================================================
+    // 4. CÁLCULOS FINANCIEROS
+    // ==========================================================
+    function getPeriodSummary(month, period) {
+      const income = period === 'q15'
+        ? state.incomes.q15
+        : period === 'q30'
+          ? state.incomes.q30
+          : state.incomes.q15 + state.incomes.q30;
+
+      const fixedList = period === 'q15'
+        ? state.fixedExpenses.q15
+        : period === 'q30'
+          ? state.fixedExpenses.q30
+          : [...state.fixedExpenses.q15, ...state.fixedExpenses.q30];
+
+      const monthPaidMap = state.paidFixedMap[month] || {};
+      const fixedTotal = fixedList.reduce((acc, item) => acc + toSafeNumber(item.amount), 0);
+      const fixedPaid = fixedList.reduce((acc, item) => acc + (monthPaidMap[item.id] ? toSafeNumber(item.amount) : 0), 0);
+
+      const dailyList = state.dailyExpenses.filter(e =>
+        e.month === month && (period === 'all' || e.period === period)
+      );
+      const dailyTotal = dailyList.reduce((acc, item) => acc + toSafeNumber(item.amount), 0);
+      const dailyCap = period === 'all' ? state.dailyLimitQuincenal * 2 : state.dailyLimitQuincenal;
+
+      const abonosList = state.abonosHistory.filter(a =>
+        a.month === month && (period === 'all' || a.period === period)
+      );
+      const abonosTotal = abonosList.reduce((acc, item) => acc + toSafeNumber(item.amount), 0);
+
+      // Total que estás pagando: Fijos programados + Gastos diarios registrados + Abonos a metas/deudas
+      const totalPaying = fixedTotal + dailyTotal + abonosTotal;
+      const balance = income - totalPaying;
+
+      return {
+        income,
+        fixedTotal,
+        fixedPaid,
+        fixedPending: Math.max(0, fixedTotal - fixedPaid),
+        dailyTotal,
+        dailyCap,
+        dailyPct: dailyCap > 0 ? Math.round((dailyTotal / dailyCap) * 100) : 0,
+        dailyRemaining: dailyCap - dailyTotal,
+        abonosTotal,
+        totalPaying,
+        balance,
+        dailyList
+      };
+    }
+
+    // ==========================================================
+    // 5. RENDERIZADO DE PESTAÑAS
+    // ==========================================================
+    function render() {
+      // Actualizar selector de mes
+      const monthSel = document.getElementById('month-selector');
+      if (monthSel && monthSel.value !== state.activeMonth) {
+        monthSel.value = state.activeMonth;
+      }
+
+      // Actualizar botones de periodo
+      ['all', 'q15', 'q30'].forEach(p => {
+        const btn = document.getElementById(`filter-${p}`);
+        if (!btn) return;
+        if (state.activePeriod === p) {
+          btn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all bg-emerald-500 text-white shadow-sm';
+        } else {
+          btn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all text-slate-300 hover:text-white';
+        }
+      });
+
+      // Actualizar barra inferior
+      ['resumen', 'gastos', 'fijos', 'metas'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (!btn) return;
+        if (state.activeTab === t) {
+          btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors text-indigo-600 bg-indigo-50/80';
+        } else {
+          btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors text-slate-400 hover:text-slate-600';
+        }
+      });
+
+      const main = document.getElementById('main-content');
+      if (!main) return;
+
+      if (state.activeTab === 'resumen') {
+        main.innerHTML = renderResumenTab();
+      } else if (state.activeTab === 'gastos') {
+        main.innerHTML = renderGastosTab();
+      } else if (state.activeTab === 'fijos') {
+        main.innerHTML = renderFijosTab();
+      } else if (state.activeTab === 'metas') {
+        main.innerHTML = renderMetasTab();
+      }
+    }
+
+    function renderResumenTab() {
+      const s = getPeriodSummary(state.activeMonth, state.activePeriod);
+      const daysLeft = getDaysRemaining(state.activePeriod);
+      const recommendedDaily = s.dailyRemaining > 0 ? Math.floor(s.dailyRemaining / daysLeft) : 0;
+
+      // Alerta inteligente de gastos diarios
+      let alertHtml = '';
+      if (s.dailyPct >= 100) {
+        alertHtml = `
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 flex items-start gap-3 fade-in">
+            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-base">🚨</div>
+            <div class="text-xs text-rose-900">
+              <p class="font-bold">¡Superaste tu tope de gastos diarios (${s.dailyPct}%)!</p>
+              <p class="text-rose-700 mt-0.5">Te excediste por <strong>${formatCOP(Math.abs(s.dailyRemaining))}</strong>. Evita gastos hormiga los próximos ${daysLeft} días para no afectar tus metas.</p>
+            </div>
+          </div>
+        `;
+      } else if (s.dailyPct >= 80) {
+        alertHtml = `
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3 fade-in">
+            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-base">⚠️</div>
+            <div class="text-xs text-amber-900">
+              <p class="font-bold">Cerca del tope diario (${s.dailyPct}% usado)</p>
+              <p class="text-amber-700 mt-0.5">Te quedan <strong>${formatCOP(s.dailyRemaining)}</strong> para ${daysLeft} días. Tope sugerido hoy: <strong>${formatCOP(recommendedDaily)}/día</strong>.</p>
+            </div>
+          </div>
+        `;
+      } else {
+        alertHtml = `
+          <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3.5 flex items-start gap-3 fade-in">
+            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-base">💡</div>
+            <div class="text-xs text-emerald-900">
+              <p class="font-bold">Gastos diarios bajo control (${s.dailyPct}% usado)</p>
+              <p class="text-emerald-700 mt-0.5">Puedes gastar hasta <strong>${formatCOP(recommendedDaily)}/día</strong> durante los próximos ${daysLeft} días sin pasarte de tu tope.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      const balanceColor = s.balance >= 0 ? 'from-emerald-600 to-teal-600' : 'from-rose-600 to-red-600';
+      const balanceLabel = s.balance >= 0 ? 'Saldo disponible' : 'Déficit del periodo';
+
+      return `
+        <div class="space-y-4 fade-in">
+          <!-- Tarjeta Principal de Saldo -->
+          <div class="bg-gradient-to-br ${balanceColor} rounded-3xl p-5 text-white shadow-lg">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-white/85 uppercase tracking-wider">${balanceLabel}</span>
+              <button type="button" data-action="open-income-modal" class="text-[11px] font-bold bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg transition-colors">
+                Editar ingresos / tope
+              </button>
+            </div>
+            <div class="text-3xl font-extrabold tracking-tight">${formatCOP(s.balance)}</div>
+
+            <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/20">
+              <div>
+                <p class="text-[11px] text-white/80 font-medium">Ingresos</p>
+                <p class="text-base font-bold">${formatCOP(s.income)}</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-white/80 font-medium">Total que estás pagando</p>
+                <p class="text-base font-bold">${formatCOP(s.totalPaying)}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alerta inteligente -->
+          ${alertHtml}
+
+          <!-- Desglose del periodo -->
+          <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
+            <h2 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Desglose de tus pagos</h2>
+
+            <div class="flex items-center justify-between py-2 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm">🏠</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800">Gastos Fijos</p>
+                  <p class="text-[11px] text-slate-500">Pagados: ${formatCOP(s.fixedPaid)} · Pend.: ${formatCOP(s.fixedPending)}</p>
+                </div>
+              </div>
+              <span class="text-sm font-extrabold text-slate-900">${formatCOP(s.fixedTotal)}</span>
+            </div>
+
+            <div class="flex items-center justify-between py-2 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm">🛒</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800">Gastos Diarios</p>
+                  <p class="text-[11px] text-slate-500">Tope: ${formatCOP(s.dailyCap)} (${s.dailyPct}%)</p>
+                </div>
+              </div>
+              <span class="text-sm font-extrabold ${s.dailyPct >= 100 ? 'text-rose-600' : 'text-slate-900'}">${formatCOP(s.dailyTotal)}</span>
+            </div>
+
+            <div class="flex items-center justify-between py-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm">🎯</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-800">Abonos a Metas y Deudas</p>
+                  <p class="text-[11px] text-slate-500">Registrados en este periodo</p>
+                </div>
+              </div>
+              <span class="text-sm font-extrabold text-indigo-600">${formatCOP(s.abonosTotal)}</span>
+            </div>
+          </div>
+
+          <!-- Accesos rápidos -->
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-action="set-tab" data-tab="gastos" class="bg-white border border-slate-200 rounded-2xl p-3.5 text-left hover:border-indigo-300 transition-colors shadow-xs">
+              <span class="text-lg">➕</span>
+              <p class="text-xs font-bold text-slate-800 mt-1">Registrar gasto</p>
+              <p class="text-[11px] text-slate-500">Controla tu tope diario</p>
+            </button>
+            <button type="button" data-action="set-tab" data-tab="metas" class="bg-white border border-slate-200 rounded-2xl p-3.5 text-left hover:border-indigo-300 transition-colors shadow-xs">
+              <span class="text-lg">🚀</span>
+              <p class="text-xs font-bold text-slate-800 mt-1">Abonar a meta</p>
+              <p class="text-[11px] text-slate-500">Deudas, viaje y celular</p>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGastosTab() {
+      const s = getPeriodSummary(state.activeMonth, state.activePeriod);
+      const barPct = Math.min(100, s.dailyPct);
+      const barColor = s.dailyPct >= 100 ? 'bg-rose-500' : s.dailyPct >= 80 ? 'bg-amber-500' : 'bg-emerald-500';
+      const defaultPeriod = state.activePeriod === 'q30' ? 'q30' : 'q15';
+
+      const listHtml = s.dailyList.length === 0
+        ? `<div class="text-center py-8 text-slate-400 text-xs">No has registrado gastos diarios en este periodo.</div>`
+        : s.dailyList.slice().reverse().map(item => `
+            <div class="flex items-center justify-between bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-base shrink-0">
+                  ${getCategoryEmoji(item.category)}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(item.desc)}</p>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(item.category)} · ${item.period === 'q15' ? 'Quincena 15' : 'Quincena 30'}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm font-extrabold text-slate-900">${formatCOP(item.amount)}</span>
+                <button type="button" data-action="delete-daily" data-id="${escapeHtml(item.id)}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition-colors" title="Eliminar">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `).join('');
+
+      return `
+        <div class="space-y-4 fade-in">
+          <!-- Barra de progreso del tope -->
+          <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+            <div class="flex justify-between items-end mb-2">
+              <div>
+                <p class="text-xs font-bold text-slate-500">Gastos diarios (${state.activePeriod === 'all' ? 'Mes completo' : state.activePeriod === 'q15' ? 'Quincena 15' : 'Quincena 30'})</p>
+                <p class="text-xl font-extrabold text-slate-900">${formatCOP(s.dailyTotal)} <span class="text-xs font-semibold text-slate-400">/ ${formatCOP(s.dailyCap)}</span></p>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${s.dailyPct >= 100 ? 'bg-rose-100 text-rose-700' : s.dailyPct >= 80 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">
+                ${s.dailyPct}%
+              </span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${barPct}%"></div>
+            </div>
+          </div>
+
+          <!-- Formulario para agregar gasto -->
+          <form id="daily-expense-form" class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
+            <h2 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Nuevo gasto diario</h2>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="col-span-2">
+                <input type="text" name="desc" required placeholder="¿En qué gastaste? (Ej. Almuerzo, Picap)" class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <input type="number" name="amount" required min="100" step="100" placeholder="Valor ($)" class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <select name="category" class="w-full text-sm px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  ${CATEGORIES.map(c => `<option value="${escapeHtml(c.name)}">${c.emoji} ${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="col-span-2 flex gap-2">
+                <select name="period" class="flex-1 text-xs font-semibold px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="q15" ${defaultPeriod === 'q15' ? 'selected' : ''}>Quincena 15</option>
+                  <option value="q30" ${defaultPeriod === 'q30' ? 'selected' : ''}>Quincena 30</option>
+                </select>
+                <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-sm transition-colors">
+                  + Agregar Gasto
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Lista de gastos -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider px-1">Historial reciente</h3>
+            ${listHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFijosTab() {
+      const monthPaidMap = state.paidFixedMap[state.activeMonth] || {};
+
+      const renderGroup = (title, periodKey, items) => {
+        const total = items.reduce((acc, i) => acc + toSafeNumber(i.amount), 0);
+        const rows = items.map(item => {
+          const isPaid = Boolean(monthPaidMap[item.id]);
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl border ${isPaid ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200/80'} transition-colors">
+              <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
+                <input type="checkbox" data-action="toggle-fixed" data-id="${escapeHtml(item.id)}" ${isPaid ? 'checked' : ''} class="w-5 h-5 rounded-md text-emerald-600 focus:ring-emerald-500 border-slate-300" />
+                <div class="min-w-0">
+                  <p class="text-sm font-bold truncate ${isPaid ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(item.name)}</p>
+                  <p class="text-xs font-semibold ${isPaid ? 'text-emerald-600' : 'text-slate-500'}">${formatCOP(item.amount)}</p>
+                </div>
+              </label>
+              <div class="flex items-center gap-1 shrink-0 ml-2">
+                <button type="button" data-action="open-fixed-modal" data-period="${periodKey}" data-id="${escapeHtml(item.id)}" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg" title="Editar">
+                  ✏️
+                </button>
+                <button type="button" data-action="delete-fixed" data-period="${periodKey}" data-id="${escapeHtml(item.id)}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg" title="Eliminar">
+                  🗑️
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-800">${title}</h2>
+                <p class="text-xs font-semibold text-slate-500">Total: ${formatCOP(total)}</p>
+              </div>
+              <button type="button" data-action="open-fixed-modal" data-period="${periodKey}" class="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl transition-colors">
+                + Agregar
+              </button>
+            </div>
+            <div class="space-y-2">
+              ${rows || '<p class="text-xs text-slate-400 py-2">Sin gastos fijos.</p>'}
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="space-y-4 fade-in">
+          ${state.activePeriod !== 'q30' ? renderGroup('Quincena del 15', 'q15', state.fixedExpenses.q15) : ''}
+          ${state.activePeriod !== 'q15' ? renderGroup('Quincena del 30', 'q30', state.fixedExpenses.q30) : ''}
+        </div>
+      `;
+    }
+
+    function renderMetasTab() {
+      const hasHistory = state.abonosHistory.length > 0;
+      const lastAbono = hasHistory ? state.abonosHistory[state.abonosHistory.length - 1] : null;
+
+      const cardsHtml = state.goals.map(g => {
+        const target = toSafeNumber(g.target, 1);
+        const saved = toSafeNumber(g.saved, 0);
+        const remaining = Math.max(0, target - saved);
+        const pct = Math.min(100, Math.round((saved / target) * 100));
+        const isDone = remaining === 0;
+        const badgeClass = g.type === 'Deuda' ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700';
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-xs border ${isDone ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200/80'} space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${badgeClass}">${escapeHtml(g.type)}</span>
+                  ${g.targetDate ? `<span class="text-[10px] font-semibold text-slate-400">📅 ${escapeHtml(g.targetDate)}</span>` : ''}
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(g.name)}</h3>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-action="open-goal-modal" data-id="${escapeHtml(g.id)}" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg" title="Editar">✏️</button>
+                <button type="button" data-action="delete-goal" data-id="${escapeHtml(g.id)}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg" title="Eliminar">🗑️</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-emerald-600">${formatCOP(saved)} pagado</span>
+                <span class="text-slate-500">Falta: ${formatCOP(remaining)}</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-indigo-500'} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-400 font-semibold mt-1">
+                <span>Meta: ${formatCOP(target)}</span>
+                <span>Ideal: ${formatCOP(g.idealPayment)}</span>
+              </div>
+            </div>
+
+            ${isDone
+              ? `<div class="text-center py-1.5 bg-emerald-100 text-emerald-800 text-xs font-extrabold rounded-xl">🎉 ¡Completado!</div>`
+              : `<div class="grid grid-cols-2 gap-2 pt-1">
+                  <button type="button" data-action="open-abono-modal" data-id="${escapeHtml(g.id)}" data-mode="ideal" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 px-3 rounded-xl transition-colors">
+                    Registrar ideal
+                  </button>
+                  <button type="button" data-action="open-abono-modal" data-id="${escapeHtml(g.id)}" data-mode="custom" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2 px-3 rounded-xl transition-colors">
+                    + Abonar
+                  </button>
+                </div>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4 fade-in">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-slate-800">Tus Metas y Deudas</h2>
+            <button type="button" data-action="open-goal-modal" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition-colors">
+              + Agregar Meta / Deuda
+            </button>
+          </div>
+
+          ${hasHistory ? `
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div class="text-xs text-amber-900 min-w-0">
+                <p class="font-bold truncate">Último abono: ${escapeHtml(lastAbono.goalName)}</p>
+                <p class="text-[11px] text-amber-700">${formatCOP(lastAbono.amount)}</p>
+              </div>
+              <button type="button" data-action="undo-abono" class="shrink-0 bg-white border border-amber-300 text-amber-800 text-xs font-bold px-3 py-1.5 rounded-xl hover:bg-amber-100 transition-colors">
+                Deshacer último abono
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="space-y-3">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================================
+    // 6. MODALES
+    // ==========================================================
+    function openModal(html) {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      if (!overlay || !box) return;
+      box.innerHTML = html;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function openIncomeModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">Ingresos y Tope Diario</h3>
+          <button type="button" data-action="close-modal" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+        </div>
+        <form id="income-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Ingreso Quincena del 15 ($)</label>
+            <input type="number" name="q15" required min="0" value="${state.incomes.q15}" class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Ingreso Quincena del 30 ($)</label>
+            <input type="number" name="q30" required min="0" value="${state.incomes.q30}" class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tope de gastos diarios por quincena ($)</label>
+            <input type="number" name="dailyCap" required min="0" value="${state.dailyLimitQuincenal}" class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-3 rounded-xl shadow-sm mt-2">
+            Guardar cambios
+          </button>
+        </form>
+      `);
+    }
+
+    function openFixedModal(period, id = null) {
+      const list = state.fixedExpenses[period] || [];
+      const item = id ? list.find(i => i.id === id) : null;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">${item ? 'Editar gasto fijo' : 'Nuevo gasto fijo'}</h3>
+          <button type="button" data-action="close-modal" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+        </div>
+        <form id="fixed-form" class="space-y-3">
+          <input type="hidden" name="period" value="${escapeHtml(period)}" />
+          <input type="hidden" name="id" value="${escapeHtml(id || '')}" />
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nombre</label>
+            <input type="text" name="name" required value="${escapeHtml(item ? item.name : '')}" placeholder="Ej. Arriendo, Internet" class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Valor ($)</label>
+            <input type="number" name="amount" required min="1" value="${item ? item.amount : ''}" placeholder="Ej. 150000" class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-3 rounded-xl shadow-sm">
+            ${item ? 'Actualizar' : 'Agregar'}
+          </button>
+        </form>
+      `);
+    }
+
+    function openGoalModal(id = null) {
+      const g = id ? state.goals.find(item => item.id === id) : null;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">${g ? 'Editar Meta / Deuda' : 'Nueva Meta / Deuda'}</h3>
+          <button type="button" data-action="close-modal" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+        </div>
+        <form id="goal-form" class="space-y-3">
+          <input type="hidden" name="id" value="${escapeHtml(id || '')}" />
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nombre</label>
+            <input type="text" name="name" required value="${escapeHtml(g ? g.name : '')}" placeholder="Ej. Viaje, Tarjeta, Celular" class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tipo</label>
+              <select name="type" class="w-full text-sm px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <option value="Deuda" ${g && g.type === 'Deuda' ? 'selected' : ''}>Deuda</option>
+                <option value="Meta" ${!g || g.type === 'Meta' ? 'selected' : ''}>Meta</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Fecha objetivo</label>
+              <input type="text" name="targetDate" value="${escapeHtml(g ? g.targetDate : '')}" placeholder="Ej. Abr 2027" class="w-full text-sm px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Valor total ($)</label>
+              <input type="number" name="target" required min="1" value="${g ? g.target : ''}" class="w-full text-sm px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Abono ideal ($)</label>
+              <input type="number" name="idealPayment" required min="1" value="${g ? g.idealPayment : ''}" class="w-full text-sm px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-3 rounded-xl shadow-sm">
+            ${g ? 'Guardar cambios' : 'Crear'}
+          </button>
+        </form>
+      `);
+    }
+
+    function openAbonoModal(goalId, mode) {
+      const g = state.goals.find(item => item.id === goalId);
+      if (!g) return;
+      const remaining = Math.max(0, toSafeNumber(g.target) - toSafeNumber(g.saved));
+      const suggested = mode === 'ideal' ? Math.min(toSafeNumber(g.idealPayment), remaining) : '';
+      const defaultPeriod = state.activePeriod === 'q30' ? 'q30' : 'q15';
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">Registrar abono</h3>
+          <button type="button" data-action="close-modal" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+        </div>
+        <p class="text-xs text-slate-500 mb-3"><strong>${escapeHtml(g.name)}</strong> · Saldo pendiente: <strong>${formatCOP(remaining)}</strong></p>
+        <form id="abono-form" class="space-y-3">
+          <input type="hidden" name="goalId" value="${escapeHtml(g.id)}" />
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Monto a abonar ($)</label>
+            <input type="number" name="amount" required min="1" max="${remaining}" value="${suggested}" placeholder="Ingresa el monto" class="w-full text-base font-bold px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Aplicar en quincena</label>
+            <select name="period" class="w-full text-sm px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <option value="q15" ${defaultPeriod === 'q15' ? 'selected' : ''}>Quincena 15</option>
+              <option value="q30" ${defaultPeriod === 'q30' ? 'selected' : ''}>Quincena 30</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold py-3 rounded-xl shadow-sm">
+            Confirmar abono
+          </button>
+        </form>
+      `);
+    }
+
+    function openResetModal() {
+      openModal(`
+        <div class="text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto">⚠️</div>
+          <h3 class="text-base font-extrabold text-slate-900">¿Restablecer todos los datos?</h3>
+          <p class="text-xs text-slate-500">Se restaurarán tus ingresos, gastos fijos y metas iniciales. Los gastos diarios y abonos registrados se borrarán.</p>
+          <div class="grid grid-cols-2 gap-2.5 pt-2">
+            <button type="button" data-action="close-modal" class="bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Cancelar</button>
+            <button type="button" data-action="confirm-reset" class="bg-rose-600 text-white text-xs font-bold py-2.5 rounded-xl">Sí, restablecer</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function formatBackupDate(isoStr) {
+      if (!isoStr) return null;
+      try {
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return null;
+        return d.toLocaleString('es-CO', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function openBackupModal(errorMsg = '') {
+      const lastDateText = formatBackupDate(state.lastBackupDate);
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base">☁️</span>
+            <h3 class="text-base font-extrabold text-slate-900">Copia de Seguridad</h3>
+          </div>
+          <button type="button" data-action="close-modal" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+        </div>
+
+        <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+          Guarda tu historial en un archivo <strong>.json</strong> para respaldar tus datos o transferirlos fácilmente cuando cambies de celular.
+        </p>
+
+        ${lastDateText ? `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 mb-4 flex items-center justify-between text-xs">
+            <span class="text-slate-500 font-medium">Última copia exportada:</span>
+            <span class="font-bold text-slate-800">${escapeHtml(lastDateText)}</span>
+          </div>
+        ` : `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 mb-4 text-xs text-slate-500">
+            Aún no has exportado ninguna copia de seguridad.
+          </div>
+        `}
+
+        ${errorMsg ? `
+          <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-xl px-3.5 py-2.5 mb-4">
+            ⚠️ ${escapeHtml(errorMsg)}
+          </div>
+        ` : ''}
+
+        <div class="space-y-2.5">
+          <button type="button" data-action="export-backup" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold py-3 px-4 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2">
+            <span>⬇️</span> Exportar copia (.json)
+          </button>
+
+          <button type="button" data-action="trigger-import-backup" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-bold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2">
+            <span>⬆️</span> Importar copia (.json)
+          </button>
+        </div>
+      `);
+    }
+
+    function openImportConfirmModal(fileName, stats) {
+      openModal(`
+        <div class="text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl mx-auto">📂</div>
+          <h3 class="text-base font-extrabold text-slate-900">¿Restaurar esta copia?</h3>
+          <p class="text-xs text-slate-500">
+            Archivo: <strong class="text-slate-700">${escapeHtml(fileName)}</strong>
+          </p>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-left text-xs text-slate-600 space-y-1">
+            <p>• <strong>${stats.goalsCount}</strong> metas y deudas</p>
+            <p>• <strong>${stats.dailyCount}</strong> gastos diarios registrados</p>
+            <p>• <strong>${stats.abonosCount}</strong> abonos en historial</p>
+          </div>
+          <p class="text-[11px] text-amber-700 font-semibold">
+            Esto reemplazará los datos actuales en este dispositivo.
+          </p>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" data-action="cancel-import-backup" class="bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-xl">Cancelar</button>
+            <button type="button" data-action="confirm-import-backup" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 rounded-xl">Sí, restaurar</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function exportBackupFile() {
+      try {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const fileName = `respaldo_finanzas_${yyyy}-${mm}-${dd}.json`;
+
+        state.lastBackupDate = now.toISOString();
+        saveState();
+
+        const payload = {
+          app: 'mi_control_financiero',
+          version: 5,
+          exportedAt: state.lastBackupDate,
+          data: state
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        openBackupModal();
+        showToast(`Copia exportada: ${fileName}`);
+      } catch (err) {
+        openBackupModal('No se pudo generar el archivo de respaldo.');
+      }
+    }
+
+    function isValidBackupPayload(parsed) {
+      if (!parsed || typeof parsed !== 'object') return null;
+      const candidate = parsed.app === 'mi_control_financiero' && parsed.data && typeof parsed.data === 'object'
+        ? parsed.data
+        : parsed;
+
+      const hasIncomes = candidate.incomes && typeof candidate.incomes === 'object'
+        && ('q15' in candidate.incomes) && ('q30' in candidate.incomes);
+      const hasFixed = candidate.fixedExpenses && typeof candidate.fixedExpenses === 'object'
+        && Array.isArray(candidate.fixedExpenses.q15) && Array.isArray(candidate.fixedExpenses.q30);
+      const hasGoals = Array.isArray(candidate.goals);
+
+      if (!hasIncomes || !hasFixed || !hasGoals) return null;
+      return normalizeState(candidate);
+    }
+
+    // ==========================================================
+    // 7. DELEGACIÓN DE EVENTOS (100% ESTABLE)
+    // ==========================================================
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) {
+        if (e.target.id === 'modal-overlay') closeModal();
+        return;
+      }
+
+      const action = btn.dataset.action;
+
+      if (action === 'set-tab') {
+        state.activeTab = btn.dataset.tab;
+        saveState();
+        render();
+      } else if (action === 'set-period') {
+        state.activePeriod = btn.dataset.period;
+        saveState();
+        render();
+      } else if (action === 'close-modal') {
+        closeModal();
+      } else if (action === 'open-income-modal') {
+        openIncomeModal();
+      } else if (action === 'open-backup-modal') {
+        openBackupModal();
+      } else if (action === 'export-backup') {
+        exportBackupFile();
+      } else if (action === 'trigger-import-backup') {
+        const input = document.getElementById('import-backup-input');
+        if (input) {
+          input.value = '';
+          input.click();
+        }
+      } else if (action === 'cancel-import-backup') {
+        pendingImportState = null;
+        openBackupModal();
+      } else if (action === 'confirm-import-backup') {
+        if (pendingImportState) {
+          state = pendingImportState;
+          pendingImportState = null;
+          closeModal();
+          saveState('¡Copia de seguridad restaurada!');
+          render();
+        }
+      } else if (action === 'open-reset-modal') {
+        openResetModal();
+      } else if (action === 'confirm-reset') {
+        state = getDefaultState();
+        closeModal();
+        saveState('Datos restablecidos');
+        render();
+      } else if (action === 'delete-daily') {
+        const id = btn.dataset.id;
+        state.dailyExpenses = state.dailyExpenses.filter(i => i.id !== id);
+        saveState('Gasto eliminado');
+        render();
+      } else if (action === 'open-fixed-modal') {
+        openFixedModal(btn.dataset.period, btn.dataset.id || null);
+      } else if (action === 'delete-fixed') {
+        const period = btn.dataset.period;
+        const id = btn.dataset.id;
+        state.fixedExpenses[period] = state.fixedExpenses[period].filter(i => i.id !== id);
+        saveState('Gasto fijo eliminado');
+        render();
+      } else if (action === 'open-goal-modal') {
+        openGoalModal(btn.dataset.id || null);
+      } else if (action === 'delete-goal') {
+        const id = btn.dataset.id;
+        state.goals = state.goals.filter(g => g.id !== id);
+        saveState('Meta eliminada');
+        render();
+      } else if (action === 'open-abono-modal') {
+        openAbonoModal(btn.dataset.id, btn.dataset.mode);
+      } else if (action === 'undo-abono') {
+        const last = state.abonosHistory.pop();
+        if (last) {
+          const g = state.goals.find(item => item.id === last.goalId);
+          if (g) g.saved = Math.max(0, toSafeNumber(g.saved) - toSafeNumber(last.amount));
+          saveState('Último abono deshecho');
+          render();
+        }
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'month-selector') {
+        state.activeMonth = e.target.value;
+        saveState();
+        render();
+      } else if (e.target.id === 'import-backup-input') {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const validated = isValidBackupPayload(parsed);
+            if (!validated) {
+              openBackupModal('El archivo seleccionado no es una copia válida de Mi Control Financiero.');
+              showToast('Archivo de respaldo no válido');
+              return;
+            }
+            pendingImportState = validated;
+            openImportConfirmModal(file.name, {
+              goalsCount: validated.goals.length,
+              dailyCount: validated.dailyExpenses.length,
+              abonosCount: validated.abonosHistory.length
+            });
+          } catch (err) {
+            openBackupModal('No se pudo leer el archivo. Asegúrate de elegir un .json válido.');
+            showToast('Error al leer el archivo');
+          }
+        };
+        reader.onerror = () => {
+          openBackupModal('Ocurrió un error al abrir el archivo.');
+        };
+        reader.readAsText(file);
+      } else if (e.target.dataset.action === 'toggle-fixed') {
+        const id = e.target.dataset.id;
+        if (!state.paidFixedMap[state.activeMonth]) {
+          state.paidFixedMap[state.activeMonth] = {};
+        }
+        state.paidFixedMap[state.activeMonth][id] = e.target.checked;
+        saveState(e.target.checked ? 'Marcado como pagado' : 'Marcado como pendiente');
+        render();
+      }
+    });
+
+    document.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const fd = new FormData(form);
+
+      if (form.id === 'daily-expense-form') {
+        const desc = String(fd.get('desc') || '').trim();
+        const amount = toSafeNumber(fd.get('amount'), 0);
+        if (!desc || amount <= 0) return;
+
+        state.dailyExpenses.push({
+          id: 'd_' + Date.now(),
+          month: state.activeMonth,
+          period: String(fd.get('period') || 'q15'),
+          desc,
+          amount,
+          category: String(fd.get('category') || 'Otros'),
+          date: new Date().toISOString()
+        });
+        form.reset();
+        saveState('Gasto registrado');
+        render();
+      } else if (form.id === 'income-form') {
+        state.incomes.q15 = toSafeNumber(fd.get('q15'), state.incomes.q15);
+        state.incomes.q30 = toSafeNumber(fd.get('q30'), state.incomes.q30);
+        state.dailyLimitQuincenal = toSafeNumber(fd.get('dailyCap'), state.dailyLimitQuincenal);
+        closeModal();
+        saveState('Ingresos y tope actualizados');
+        render();
+      } else if (form.id === 'fixed-form') {
+        const period = String(fd.get('period') || 'q15');
+        const id = String(fd.get('id') || '');
+        const name = String(fd.get('name') || '').trim();
+        const amount = toSafeNumber(fd.get('amount'), 0);
+        if (!name || amount <= 0) return;
+
+        if (id) {
+          const item = state.fixedExpenses[period].find(i => i.id === id);
+          if (item) {
+            item.name = name;
+            item.amount = amount;
+          }
+        } else {
+          state.fixedExpenses[period].push({ id: `f_${Date.now()}`, name, amount });
+        }
+        closeModal();
+        saveState(id ? 'Gasto fijo actualizado' : 'Gasto fijo agregado');
+        render();
+      } else if (form.id === 'goal-form') {
+        const id = String(fd.get('id') || '');
+        const name = String(fd.get('name') || '').trim();
+        const type = String(fd.get('type') || 'Meta');
+        const targetDate = String(fd.get('targetDate') || '').trim();
+        const target = toSafeNumber(fd.get('target'), 0);
+        const idealPayment = toSafeNumber(fd.get('idealPayment'), 0);
+        if (!name || target <= 0) return;
+
+        if (id) {
+          const g = state.goals.find(item => item.id === id);
+          if (g) {
+            g.name = name;
+            g.type = type;
+            g.targetDate = targetDate;
+            g.target = target;
+            g.idealPayment = idealPayment;
+          }
+        } else {
+          state.goals.push({
+            id: `g_${Date.now()}`,
+            name,
+            type,
+            targetDate,
+            target,
+            saved: 0,
+            idealPayment
+          });
+        }
+        closeModal();
+        saveState(id ? 'Meta actualizada' : 'Meta agregada');
+        render();
+      } else if (form.id === 'abono-form') {
+        const goalId = String(fd.get('goalId') || '');
+        const amount = toSafeNumber(fd.get('amount'), 0);
+        const period = String(fd.get('period') || 'q15');
+        const g = state.goals.find(item => item.id === goalId);
+        if (!g || amount <= 0) return;
+
+        g.saved = toSafeNumber(g.saved) + amount;
+        state.abonosHistory.push({
+          id: `ab_${Date.now()}`,
+          goalId: g.id,
+          goalName: g.name,
+          amount,
+          month: state.activeMonth,
+          period,
+          date: new Date().toISOString()
+        });
+        closeModal();
+        saveState(`Abono de ${formatCOP(amount)} registrado`);
+        render();
+      }
+    });
+
+    // ==========================================================
+    // 8. CONFIGURACIÓN PWA (ÍCONO 512x512 Y MANIFEST)
+    // ==========================================================
+    function setupPWA() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+        bgGrad.addColorStop(0, '#0f172a');
+        bgGrad.addColorStop(0.55, '#1e3a8a');
+        bgGrad.addColorStop(1, '#059669');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, size, size);
+
+        // Moneda central
+        const cx = size / 2;
+        const cy = size / 2;
+        const coinGrad = ctx.createLinearGradient(cx - 110, cy - 110, cx + 110, cy + 110);
+        coinGrad.addColorStop(0, '#34d399');
+        coinGrad.addColorStop(1, '#0284c7');
+        ctx.fillStyle = coinGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 120, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 10;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 160px Inter, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('$', cx, cy + 8);
+
+        const iconDataUrl = canvas.toDataURL('image/png');
+        const iconLink = document.getElementById('app-icon');
+        const appleLink = document.getElementById('apple-touch-icon');
+        if (iconLink) iconLink.href = iconDataUrl;
+        if (appleLink) appleLink.href = iconDataUrl;
+
+        const manifest = {
+          name: 'Mi Control Financiero',
+          short_name: 'Mis Finanzas',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [{ src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('app-manifest');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+      } catch (err) {
+        // Fallo silencioso para no bloquear nunca la app
+      }
+    }
+
+    // ==========================================================
+    // 9. ARRANQUE INMEDIATO
+    // ==========================================================
+    render();
+    setupPWA();
+    initCloudSync();
+  </script>
+</body>
+</html>
